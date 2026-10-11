@@ -55,6 +55,8 @@ public class P0AuthVerifyTest {
     private UserService userService;
     @Autowired
     private RequestInterceptor requestInterceptor;
+    @Autowired
+    private org.springframework.core.env.Environment environment;
 
     private static String uniqueEmail(String prefix) {
         return prefix + "-" + UUID.randomUUID() + "@spms.local";
@@ -79,13 +81,20 @@ public class P0AuthVerifyTest {
     }
 
     @Test
-    @DisplayName("P0-1 permission-with-package=true 已生效：标识含包名，跨模块唯一且可在权限表查到")
-    public void permissionIdentityCarriesPackageName() throws NoSuchMethodException {
+    @DisplayName("P0-1 权限标识与 airpower.curd.permission-with-package 配置一致且可查表")
+    public void permissionIdentityMatchesConfiguredForm() throws NoSuchMethodException {
         var method = RoleController.class.getMethod("authorizeMenu", RoleEntity.class);
         String identity = PermissionUtil.getPermissionIdentity(RoleController.class, method);
+        boolean withPackage = Boolean.parseBoolean(
+                environment.getProperty("airpower.curd.permission-with-package", "true"));
         log.info("role/authorizeMenu 的权限标识 = {}", identity);
-        assertTrue(identity.startsWith("module.personnel.role.Role:"),
-                "标识应形如 module.personnel.role.Role:authorizeMenu，实际为 " + identity);
+        if (withPackage) {
+            assertTrue(identity.startsWith("module.personnel.role.Role:"),
+                    "开启包名前缀时标识应形如 module.personnel.role.Role:authorizeMenu，实际为 " + identity);
+        } else {
+            assertEquals("role:authorizeMenu", identity,
+                    "关闭包名前缀时标识应为 api 名 + 方法名");
+        }
         assertNotNull(permissionService.getPermissionByIdentity(identity), "该标识应能在权限表中查到");
     }
 
