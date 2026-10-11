@@ -23,37 +23,37 @@ import org.springframework.stereotype.Component;
 @Component
 public class MesServices {
     @Getter
-    private static BomService bomService;
+    private static volatile BomService bomService;
 
     @Getter
-    private static BomDetailService bomDetailService;
+    private static volatile BomDetailService bomDetailService;
 
     @Getter
-    private static OperationService operationService;
+    private static volatile OperationService operationService;
 
     @Getter
-    private static OrderService orderService;
+    private static volatile OrderService orderService;
 
     @Getter
-    private static OrderDetailService orderDetailService;
+    private static volatile OrderDetailService orderDetailService;
 
     @Getter
-    private static PickingService pickingService;
+    private static volatile PickingService pickingService;
 
     @Getter
-    private static PickingDetailService pickingDetailService;
+    private static volatile PickingDetailService pickingDetailService;
 
     @Getter
-    private static PlanService planService;
+    private static volatile PlanService planService;
 
     @Getter
-    private static PlanDetailService planDetailService;
+    private static volatile PlanDetailService planDetailService;
 
     @Getter
-    private static RoutingService routingService;
+    private static volatile RoutingService routingService;
 
     @Getter
-    private static RoutingOperationService routingOperationService;
+    private static volatile RoutingOperationService routingOperationService;
 
     @Autowired
     private void initService(

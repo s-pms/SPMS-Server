@@ -15,29 +15,31 @@ import org.springframework.stereotype.Component;
  * <h1>仓储模块服务聚合</h1>
  *
  * @author Hamm.cn
+ * @apiNote 字段声明为 {@code static volatile}：它们由容器启动线程写入、由业务线程读取，
+ * 不加 volatile 时缺少 happens-before 边，工作线程可能读到 null 并在移动库存的路径上抛空指针
  */
 @Component
 public class WmsServices {
     @Getter
-    private static InputService inputService;
+    private static volatile InputService inputService;
 
     @Getter
-    private static InputDetailService inputDetailService;
+    private static volatile InputDetailService inputDetailService;
 
     @Getter
-    private static InventoryService inventoryService;
+    private static volatile InventoryService inventoryService;
 
     @Getter
-    private static MoveService moveService;
+    private static volatile MoveService moveService;
 
     @Getter
-    private static MoveDetailService moveDetailService;
+    private static volatile MoveDetailService moveDetailService;
 
     @Getter
-    private static OutputService outputService;
+    private static volatile OutputService outputService;
 
     @Getter
-    private static OutputDetailService outputDetailService;
+    private static volatile OutputDetailService outputDetailService;
 
     @Autowired
     private void initService(

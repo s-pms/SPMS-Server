@@ -20,28 +20,28 @@ import org.springframework.stereotype.Component;
 @Component
 public class ChannelServices {
     @Getter
-    private static CustomerService customerService;
+    private static volatile CustomerService customerService;
 
     @Getter
-    private static PurchaseService purchaseService;
+    private static volatile PurchaseService purchaseService;
 
     @Getter
-    private static PurchaseDetailService purchaseDetailService;
+    private static volatile PurchaseDetailService purchaseDetailService;
 
     @Getter
-    private static PurchasePriceService purchasePriceService;
+    private static volatile PurchasePriceService purchasePriceService;
 
     @Getter
-    private static SaleService saleService;
+    private static volatile SaleService saleService;
 
     @Getter
-    private static SaleDetailService saleDetailService;
+    private static volatile SaleDetailService saleDetailService;
 
     @Getter
-    private static SalePriceService salePriceService;
+    private static volatile SalePriceService salePriceService;
 
     @Getter
-    private static SupplierService supplierService;
+    private static volatile SupplierService supplierService;
 
     @Autowired
     private void initService(

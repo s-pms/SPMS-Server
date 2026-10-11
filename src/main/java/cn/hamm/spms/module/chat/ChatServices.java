@@ -14,10 +14,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ChatServices {
     @Getter
-    private static MemberService memberService;
+    private static volatile MemberService memberService;
 
     @Getter
-    private static RoomService roomService;
+    private static volatile RoomService roomService;
 
     @Autowired
     private void initService(

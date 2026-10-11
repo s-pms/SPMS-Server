@@ -20,22 +20,22 @@ import org.springframework.stereotype.Component;
 public class PersonnelServices {
 
     @Getter
-    private static DepartmentService departmentService;
+    private static volatile DepartmentService departmentService;
 
     @Getter
-    private static UserService userService;
+    private static volatile UserService userService;
 
     @Getter
-    private static RoleService roleService;
+    private static volatile RoleService roleService;
 
     @Getter
-    private static RoleMenuLinkService roleMenuLinkService;
+    private static volatile RoleMenuLinkService roleMenuLinkService;
 
     @Getter
-    private static RolePermissionLinkService rolePermissionLinkService;
+    private static volatile RolePermissionLinkService rolePermissionLinkService;
 
     @Getter
-    private static UserRoleLinkService userRoleLinkService;
+    private static volatile UserRoleLinkService userRoleLinkService;
 
     @Autowired
     private void initService(

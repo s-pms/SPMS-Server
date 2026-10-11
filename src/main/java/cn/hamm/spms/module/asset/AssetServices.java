@@ -19,25 +19,25 @@ import org.springframework.stereotype.Component;
 @Component
 public class AssetServices {
     @Getter
-    private static ContractService contractService;
+    private static volatile ContractService contractService;
 
     @Getter
-    private static ParticipantService participantService;
+    private static volatile ParticipantService participantService;
 
     @Getter
-    private static ContractParticipantLinkService contractParticipantLinkService;
+    private static volatile ContractParticipantLinkService contractParticipantLinkService;
 
     @Getter
-    private static ContractDocumentService contractDocumentService;
+    private static volatile ContractDocumentService contractDocumentService;
 
     @Getter
-    private static ContractDocumentLinkService contractDocumentLinkService;
+    private static volatile ContractDocumentLinkService contractDocumentLinkService;
 
     @Getter
-    private static DeviceService deviceService;
+    private static volatile DeviceService deviceService;
 
     @Getter
-    private static MaterialService materialService;
+    private static volatile MaterialService materialService;
 
     @Autowired
     private void initService(

@@ -15,10 +15,10 @@ import org.springframework.stereotype.Component;
 public class FactoryServices {
 
     @Getter
-    private static StorageService storageService;
+    private static volatile StorageService storageService;
 
     @Getter
-    private static StructureService structureService;
+    private static volatile StructureService structureService;
 
     @Autowired
     private void initService(

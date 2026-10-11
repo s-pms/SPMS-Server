@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class IotServices {
 
     @Getter
-    private static ParameterService parameterService;
+    private static volatile ParameterService parameterService;
 
     @Autowired
     private void initService(

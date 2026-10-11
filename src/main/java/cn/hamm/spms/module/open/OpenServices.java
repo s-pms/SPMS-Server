@@ -16,16 +16,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class OpenServices {
     @Getter
-    private static OpenAppService openAppService;
+    private static volatile OpenAppService openAppService;
 
     @Getter
-    private static NotifyService notifyService;
+    private static volatile NotifyService notifyService;
 
     @Getter
-    private static OauthService oauthService;
+    private static volatile OauthService oauthService;
 
     @Getter
-    private static UserThirdLoginService userThirdLoginService;
+    private static volatile UserThirdLoginService userThirdLoginService;
 
     @Autowired
     private void initService(

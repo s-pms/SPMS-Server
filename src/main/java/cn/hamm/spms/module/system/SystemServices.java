@@ -18,22 +18,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class SystemServices {
     @Getter
-    private static CodeRuleService codeRuleService;
+    private static volatile CodeRuleService codeRuleService;
 
     @Getter
-    private static ConfigService configService;
+    private static volatile ConfigService configService;
 
     @Getter
-    private static FileService fileService;
+    private static volatile FileService fileService;
 
     @Getter
-    private static MenuService menuService;
+    private static volatile MenuService menuService;
 
     @Getter
-    private static PermissionService permissionService;
+    private static volatile PermissionService permissionService;
 
     @Getter
-    private static UnitService unitService;
+    private static volatile UnitService unitService;
 
     @Autowired
     private void initService(
