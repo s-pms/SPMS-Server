@@ -41,4 +41,12 @@ public class AppConfig {
      * 不区分是没设备上报还是订阅已经断开
      */
     private long iotReportSilenceSeconds = 300L;
+
+    /**
+     * 是否注册开放接口测试端点
+     *
+     * @apiNote 该端点用于验证开放接口的签名与报文，仅在联调时需要，
+     * 暴露在正式环境等于多开一个可被探测的入口
+     */
+    private boolean exposeOpenTestApi = false;
 }

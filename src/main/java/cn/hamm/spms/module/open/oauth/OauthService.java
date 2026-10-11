@@ -23,6 +23,7 @@ import java.util.Objects;
 
 import static cn.hamm.airpower.exception.Errors.DATA_NOT_FOUND;
 import static cn.hamm.airpower.exception.Errors.FORBIDDEN;
+import static cn.hamm.airpower.exception.Errors.FORBIDDEN_DISABLED;
 
 /**
  * <h1>第三方授权</h1>
@@ -170,7 +171,11 @@ public class OauthService {
                 .setThirdUserId(userInfo.getUserId())
         );
         FORBIDDEN.when(exists.isEmpty(), "该第三方账号暂未绑定，无法登录");
-        return exists.get(0).getUser();
+        UserEntity loginUser = exists.get(0).getUser();
+        // 账号密码路径会拦禁用账号，第三方路径同样要拦：
+        // 否则管理员禁用离职人员后，对方仍能用企业微信重新拿到新令牌
+        FORBIDDEN_DISABLED.when(loginUser.getIsDisabled(), "登录失败，你的账号已被禁用");
+        return loginUser;
     }
 
     /**

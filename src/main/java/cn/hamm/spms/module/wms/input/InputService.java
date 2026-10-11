@@ -82,12 +82,12 @@ public class InputService extends AbstractBaseBillService<InputEntity, InputRepo
      * 报工后把入库数量加到仓库库存
      *
      * @param detailId    入库明细 ID
-     * @param inputDetail 入库明细
+     * @param detail 已累加完成数量的明细
      * @apiNote 仓库一律以数据库中已保存的明细为准：若取请求参数中的 storage，
      * 客户端可以在报工时临时更换入库仓库，货就记到了别的仓库去
      */
     @Override
-    protected void afterDetailFinishAdded(long detailId, @NotNull InputDetailEntity inputDetail) {
+    protected void afterDetailFinishAdded(long detailId, @NotNull InputDetailEntity detail) {
         InputDetailEntity existDetail = detailService.get(detailId);
         StorageEntity storage = existDetail.getStorage();
         FORBIDDEN.when(Objects.isNull(storage) || Objects.isNull(storage.getId()),
@@ -97,11 +97,13 @@ public class InputService extends AbstractBaseBillService<InputEntity, InputRepo
         InventoryService inventoryService = WmsServices.getInventoryService();
 
         InventoryEntity inventory = inventoryService.getByMaterialIdAndStorageId(material.getId(), storage.getId());
-        Double inputDetailQuantity = inputDetail.getQuantity();
+        // 入库量取本次报工值：detail 是基类在累加后重新读出的明细，
+        // 其 finishQuantity 是累计值，直接拿来用会让第二次报工把前一次的量再记一遍
+        Double inputDetailQuantity = detail.getQuantity();
 
         if (Objects.nonNull(inventory)) {
             inventoryService.addInventoryQuantity(inventory.getId(), inputDetailQuantity);
-            log.info("入库单明细更新库存完毕，单据ID: {}", inputDetail.getId());
+            log.info("入库单明细更新库存完毕，单据ID: {}", detail.getId());
             return;
         }
         inventory = new InventoryEntity()
@@ -110,7 +112,7 @@ public class InputService extends AbstractBaseBillService<InputEntity, InputRepo
                 .setStorage(storage)
                 .setType(InventoryType.STORAGE.getKey());
         inventoryService.add(inventory);
-        log.info("入库单明细创建库存完毕，单据ID: {}", inputDetail.getId());
+        log.info("入库单明细创建库存完毕，单据ID: {}", detail.getId());
     }
 
     @Override

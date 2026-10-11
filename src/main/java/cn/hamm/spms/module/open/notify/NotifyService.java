@@ -41,9 +41,11 @@ public class NotifyService extends BaseService<NotifyEntity, NotifyRepository> {
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     /**
-     * IPv4 字面量
+     * IPv6 唯一本地地址段 {@code fc00::/7}
      */
-    private static final Pattern LITERAL_IP = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}$");
+    private static final Pattern UL_PREFIX = Pattern.compile("^f[cd][0-9a-f]{0,2}:.*$");
+
+    
 
     /**
      * 通知发送线程池，核心 5 / 最大 20 线程
@@ -168,24 +170,40 @@ public class NotifyService extends BaseService<NotifyEntity, NotifyRepository> {
     }
 
     /**
+     * 剥掉 IPv6 字面量外层的方括号
+     *
+     * @param host 主机或 IP 字面量
+     * @return 剥掉方括号后的值
+     * @apiNote {@code URI.getHost()} 对 IPv6 字面量保留方括号，不剥掉会让
+     * {@code [::1]} 匹配不到任何网段判断
+     */
+    private @NotNull String stripIpv6Brackets(@NotNull String host) {
+        return host.startsWith("[") && host.endsWith("]")
+                ? host.substring(1, host.length() - 1)
+                : host;
+    }
+
+    /**
      * 判断主机是否指向内网或保留网段
      *
-     * @param host 主机名或字面量 IP
+     * @param host 主机名或 IP 字面量，可能带 IPv6 方括号
      * @return 是则返回 true
-     * @apiNote 仅对字面量 IP 与已知本地名生效。主机名可能经 DNS 解析到内网，
-     * 完整防护需要在建立连接前复核解析结果。
+     * @apiNote 主机名会在这里实际解析一次，解析结果与随后 {@code HttpUtil} 建连时的
+     * 解析结果未必相同，因此 DNS 重绑定仍可绕过本检查
      */
     private boolean isInternalHost(@NotNull String host) {
-        String target = host.toLowerCase(Locale.ROOT);
+        String target = stripIpv6Brackets(host).toLowerCase(Locale.ROOT);
         if ("localhost".equals(target) || target.endsWith(".localhost") || target.endsWith(".local")) {
             return true;
         }
-        if (!LITERAL_IP.matcher(target).matches()) {
-            // 非字面量 IP，无法在不发起解析的情况下判断归属
-            return false;
+        // fc00::/7 是 IPv6 的 ULA 段，InetAddress.isSiteLocalAddress() 不覆盖它
+        if (UL_PREFIX.matcher(target).matches()) {
+            return true;
         }
         InetAddress address;
         try {
+            // 必须解析所有形式而非只认点分十进制：2130706433、127.1、0x7f.1 都会被 JDK
+            // 解析成 127.0.0.1，IPv6 字面量也走这里
             address = InetAddress.getByName(target);
         } catch (UnknownHostException e) {
             return true;

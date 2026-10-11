@@ -4,6 +4,7 @@ import cn.hamm.airpower.api.ApiController;
 import cn.hamm.airpower.api.RequestUtil;
 import cn.hamm.airpower.api.annotation.Api;
 import cn.hamm.airpower.core.annotation.Description;
+import cn.hamm.airpower.curd.permission.Permission;
 import cn.hamm.airpower.redis.RedisHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
  * @author Hamm.cn
  */
 @Slf4j
+@Permission(login = false)
 @Api("/")
 @Description("首页")
 public class IndexController extends ApiController {

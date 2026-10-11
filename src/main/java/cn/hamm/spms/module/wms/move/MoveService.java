@@ -64,12 +64,10 @@ public class MoveService extends AbstractBaseBillService<MoveEntity, MoveReposit
      * 报工后在来源仓库扣减库存、把数量加到目标仓库
      *
      * @param detailId   移库明细 ID
-     * @param moveDetail 移库明细
+     * @param moveDetail 已累加完成数量的明细
      */
     @Override
     protected void afterDetailFinishAdded(long detailId, @NotNull MoveDetailEntity moveDetail) {
-        moveDetail = detailService.get(detailId);
-
         MoveEntity bill = get(moveDetail.getBillId());
         StorageEntity storage = bill.getStorage();
         Double moveDetailQuantity = moveDetail.getQuantity();

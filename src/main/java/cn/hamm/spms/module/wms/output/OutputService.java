@@ -69,13 +69,13 @@ public class OutputService extends AbstractBaseBillService<OutputEntity, OutputR
      * 报工后扣减库存并回写来源单据明细数量
      *
      * @param detailId     出库明细 ID
-     * @param outputDetail 出库明细
+     * @param detail 已累加完成数量的明细
      * @apiNote 库存行与物料都必须取数据库中已保存的明细：取请求参数的话，
      * 客户端可在报工时临时更换目标库存行或物料，货就记到了别的账上。
      * 库存行是唯一真源，明细的 material 在级联保存时也可能尚未落库
      */
     @Override
-    protected void afterDetailFinishAdded(long detailId, @NotNull OutputDetailEntity outputDetail) {
+    protected void afterDetailFinishAdded(long detailId, @NotNull OutputDetailEntity detail) {
         InventoryService inventoryService = WmsServices.getInventoryService();
 
         OutputDetailEntity existDetail = detailService.get(detailId);
@@ -88,7 +88,9 @@ public class OutputService extends AbstractBaseBillService<OutputEntity, OutputR
 
         OutputEntity bill = get(existDetail.getBillId());
         transactionHelper.run(() -> {
-            Double outputDetailQuantity = outputDetail.getQuantity();
+            // 出库量取本次报工值：detail 是基类累加后重新读出的明细，
+            // 其 quantity 是本次增量，finishQuantity 是累计值
+            Double outputDetailQuantity = detail.getQuantity();
             inventoryService.reduceInventoryQuantity(inventory.getId(), outputDetailQuantity);
             OutputType outputType = DictionaryUtil.getDictionary(OutputType.class, bill.getType());
             switch (outputType) {
@@ -96,15 +98,15 @@ public class OutputService extends AbstractBaseBillService<OutputEntity, OutputR
                         bill.getSale().getId(),
                         outputDetailQuantity,
                         ChannelServices.getSaleService(),
-                        detail -> FORBIDDEN.whenNotEquals(
-                                detail.getMaterial().getId(),
+                        saleDetail -> FORBIDDEN.whenNotEquals(
+                                saleDetail.getMaterial().getId(),
                                 materialId,
                                 "物料信息不匹配"));
                 case PICKING -> MesServices.getPickingDetailService().updateDetailQuantity(
                         bill.getPicking().getId(),
                         outputDetailQuantity,
-                        MesServices.getPickingService(), detail -> FORBIDDEN.whenNotEquals(
-                                detail.getMaterial().getId(),
+                        MesServices.getPickingService(), pickingDetail -> FORBIDDEN.whenNotEquals(
+                                pickingDetail.getMaterial().getId(),
                                 materialId,
                                 "物料信息不匹配"));
                 default -> {

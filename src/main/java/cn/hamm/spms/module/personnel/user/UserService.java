@@ -62,6 +62,15 @@ public class UserService extends BaseService<UserEntity, UserRepository> {
     public static final int EMAIL_MAX_ERROR_COUNT = 5;
 
     /**
+     * 单个 IP 在一小时内的邮箱校验失败次数上限
+     *
+     * @apiName 与 {@link #EMAIL_MAX_ERROR_COUNT} 的区别：后者按 (邮箱, IP) 组合计数，
+     * 换一个来源 IP 组合就重新开始，拦不住分布式的验证码穷举；本值按 IP 汇总，
+     * 是真正能兜住 6 位验证码穷举的那道闸
+     */
+    public static final int EMAIL_MAX_FAIL_PER_IP = 30;
+
+    /**
      * 全局每分钟最多发信次数
      */
     private static final int EMAIL_MAX_SEND_PER_IP = 20;
@@ -348,7 +357,8 @@ public class UserService extends BaseService<UserEntity, UserRepository> {
      * @param email    邮箱
      * @param clientIp 客户端 IP
      * @apiNote 计数键包含客户端 IP：同一 IP 输错只锁这个 IP，不会让邮箱的真正持有者无法登录。
-     * 达阈值时<b>不删除验证码</b>，否则等于给攻击者一个远程锁死他人账号的手段
+     * 达阈值时<b>不删除验证码</b>，否则等于给攻击者一个远程锁死他人账号的手段。
+     * 这里的单 IP 计数供 {@link #validEmailAndCode} 在每次校验前拦截
      */
     private void addEmailFailCount(String email, @NotNull String clientIp) {
         String key = getEmailFailKey(email, clientIp);
@@ -406,6 +416,10 @@ public class UserService extends BaseService<UserEntity, UserRepository> {
     private void validEmailAndCode(String email, String code, @NotNull String clientIp) {
         PARAM_INVALID.whenEmpty(email, "请确认传入有效的邮箱");
         PARAM_INVALID.whenEmpty(code, "请确认传入有效的验证码");
+        // 单 IP 累计失败阈值必须在这里校验：计数按 (邮箱, IP) 组合累加，
+        // 换 IP 即可把每个组合的计数重新从 0 开始，只在组合内判断等于没有上限
+        int ipFailCount = parseIntQuietly(redisHelper.get(getEmailIpFailKey(clientIp)));
+        PARAM_INVALID.when(ipFailCount >= EMAIL_MAX_FAIL_PER_IP, "操作过于频繁，请一小时后重试");
         String cacheCode = getEmailCacheCode(email);
         if (!code.equalsIgnoreCase(cacheCode)) {
             addEmailFailCount(email, clientIp);

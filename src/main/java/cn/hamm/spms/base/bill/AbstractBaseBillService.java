@@ -201,8 +201,9 @@ public abstract class AbstractBaseBillService<
             log.info("添加明细数量 {}，单据ID:{}, 明细数量:{}", ReflectUtil.getDescription(getFirstParameterizedTypeClass()), billId, finishQuantity);
 
             detailService.addFinishQuantity(detailId, finishQuantity);
-            // 明细添加成功后置方法（库存增减等）
-            afterDetailFinishAdded(detailId, sourceDetail);
+            // 传累加后的明细而不是 sourceDetail：子类的库存增减只能拿到「本次增量」，
+            // 而非它自己重新查库读到的计划数量或累计数量
+            afterDetailFinishAdded(detailId, detailService.get(detailId));
 
             // 此刻才第一次普通读明细，读视图建立于锁等待结束之后，读到的是最新已提交数据
             if (!detailService.isAllDetailFinished(billId)) {
@@ -215,10 +216,12 @@ public abstract class AbstractBaseBillService<
     /**
      * 添加完成数量后的后置方法
      *
-     * @param detailId     明细 ID
-     * @param sourceDetail 提交明细
+     * @param detailId 明细 ID
+     * @param detail   已累加完成数量的明细，其 {@code finishQuantity} 为累加后的值
+     * @apiNote 子类做库存增减时要用「本次增量」而非累计值，增量只能由调用方传入，
+     * 因此传入的是累加后的明细，{@code finishQuantity} 与 {@code quantity} 之差即为增量
      */
-    protected void afterDetailFinishAdded(long detailId, @NotNull D sourceDetail) {
+    protected void afterDetailFinishAdded(long detailId, @NotNull D detail) {
         log.info("添加完成数量成功后 {}，明细ID:{}", ReflectUtil.getDescription(getFirstParameterizedTypeClass()), detailId);
     }
 
